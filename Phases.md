@@ -4,10 +4,10 @@
 
 ## Project Status
 
-**Current Phase:** Phase 11 — Admin Content Management Completion  
-**Overall Status:** 🟢 In Development
+**Current Phase:** Phase 8 / 9 / 10 — Testing, Security Review & Production Backend Verification  
+**Overall Status:** 🟢 Active Development (Core Public & Admin Features Implemented)
 
-The core public website, backend API, database integration, admin authentication, admin profile/security, gallery management, team management, and admin news management are implemented. The remaining work is focused on testing, security review, production readiness, and practical admin content-management improvements.
+The public website, Express/TypeScript backend API, MySQL database integration, admin authentication & profile management, admin gallery management, admin team management, admin news management, admin event management (including direct event image upload), and GitHub Pages frontend deployment pipeline are implemented on `main`. Remaining work focuses on optional admin modules (membership/contact management if needed), comprehensive regression testing, security audit verification, and production backend/database verification.
 
 ---
 
@@ -43,11 +43,11 @@ The core public website, backend API, database integration, admin authentication
 - [x] Contact
 
 ### Backend / Database
-- [x] News API and database table
-- [x] Events API and database table
-- [x] Gallery albums and images
-- [x] Contact API and database table
-- [x] Membership API and database table
+- [x] News API and database table (`news`)
+- [x] Events API and database table (`events`)
+- [x] Gallery albums and images (`gallery_albums`, `gallery_images`)
+- [x] Contact API and database table (`contact_messages`)
+- [x] Membership API and database table (`memberships`)
 
 ---
 
@@ -55,13 +55,12 @@ The core public website, backend API, database integration, admin authentication
 
 **Status:** ✅ Complete
 
-- [x] Admin login
+- [x] Admin login (`POST /api/auth/login`)
 - [x] JWT token generation
-- [x] JWT verification middleware
-- [x] Protected admin routes
-- [x] Admin profile management
-- [x] Update admin profile
-- [x] Change admin password
+- [x] JWT verification middleware (`authMiddleware`)
+- [x] Protected admin routes (`ProtectedRoute` & `/api/admin/*`)
+- [x] Admin profile management (`GET/PUT /api/admin/me`)
+- [x] Change admin password (`PUT /api/admin/me/password`)
 - [x] Environment-based JWT/database credentials
 - [x] `.env` excluded from Git
 
@@ -71,7 +70,7 @@ The core public website, backend API, database integration, admin authentication
 
 **Status:** ✅ Complete
 
-- [x] Gallery Management page
+- [x] Gallery Management page (`AdminGallery.tsx`, `/admin/gallery`)
 - [x] Create/edit/delete albums
 - [x] Album status management
 - [x] Upload/preview images
@@ -98,7 +97,7 @@ The core public website, backend API, database integration, admin authentication
 - [x] Team member schema verified
 
 ### Admin Team Management
-- [x] Create team member
+- [x] Create team member (`AdminTeam.tsx`, `/admin/team`)
 - [x] Edit team member
 - [x] Delete team member
 - [x] Upload team member photo
@@ -115,28 +114,26 @@ The core public website, backend API, database integration, admin authentication
 - [x] Persistence testing
 
 ### Public Team
-- [x] Public team API
+- [x] Public team API (`GET /api/team`)
 - [x] Public Team section consumes database data
 
 ---
 
 # Phase 6 — Admin News Management
 
-**Status:** ✅ Complete / Ready to Merge
-
-The `feat/admin-news-management` branch is ahead of `main` by one commit and contains the complete admin news-management implementation.
+**Status:** ✅ Complete (Merged into `main` via PR #29)
 
 ### Backend
-- [x] Admin news listing API
-- [x] Create news API
-- [x] Update news API
-- [x] Delete news API
+- [x] Admin news listing API (`GET /api/news/admin`)
+- [x] Create news API (`POST /api/news`)
+- [x] Update news API (`PUT /api/news/:id`)
+- [x] Delete news API (`DELETE /api/news/:id`)
 - [x] Admin authorization for protected news operations
 - [x] News validation/error handling
 - [x] News service integration
 
 ### Frontend
-- [x] `AdminNews.tsx`
+- [x] `AdminNews.tsx` (`/admin/news`)
 - [x] Admin news route
 - [x] Create news form
 - [x] Edit news form
@@ -150,21 +147,22 @@ The `feat/admin-news-management` branch is ahead of `main` by one commit and con
 - [x] Feature tests passed
 - [x] Build/tests reported as passing before merge
 - [x] Branch compared with `main`
-- [ ] Merge PR into `main`
-- [ ] Post-merge smoke test
+- [x] Merge PR into `main` (PR #29)
+- [ ] Post-merge end-to-end smoke test
 
 ---
 
 # Phase 7 — Admin Content Management Completion
 
-**Status:** 🟡 In Progress
+**Status:** 🟡 Mostly Complete (Core Content Implemented)
 
 Review remaining content that would provide practical value when managed from the admin panel.
 
-- [x] Admin news management
-- [x] Admin gallery management
-- [x] Admin team management
-- [ ] Admin event management, if required
+- [x] Admin news management (`/admin/news`)
+- [x] Admin gallery management (`/admin/gallery`)
+- [x] Admin team management (`/admin/team`)
+- [x] Admin event management (`/admin/events`, `AdminEvents.tsx`, PR #30)
+- [x] Direct admin event image upload (`POST/PUT /api/events/:id/image`, `eventUploadMiddleware.ts`, `eventImageController.ts`, `eventImageApi.ts`)
 - [ ] Admin membership management, if required
 - [ ] Admin contact/enquiry management, if required
 - [ ] Other frequently changing organisation content, if required
@@ -183,6 +181,7 @@ Avoid unnecessary CMS complexity; implement only practical administrative functi
 - [x] News management feature tests
 - [x] Frontend/backend integration testing
 - [x] Production build verification reported as passing
+- [ ] Event management & event image upload regression testing
 - [ ] Complete public-page regression testing
 - [ ] API error/edge-case testing
 - [ ] Authentication/authorization regression testing
@@ -190,7 +189,7 @@ Avoid unnecessary CMS complexity; implement only practical administrative functi
 - [ ] Database constraint testing
 - [ ] Mobile responsiveness verification
 - [ ] Browser compatibility checks
-- [ ] Final smoke test after merge
+- [ ] Final smoke test across deployed frontend & backend
 
 ---
 
@@ -198,15 +197,16 @@ Avoid unnecessary CMS complexity; implement only practical administrative functi
 
 **Status:** 🟡 In Progress
 
-- [x] Protected admin APIs
-- [x] Uploaded gallery path traversal protection
-- [x] Uploaded gallery file cleanup
+- [x] Protected admin APIs (`authMiddleware` with JWT verification)
+- [x] HTTP security headers (`helmet`), `x-powered-by` disabled, and API rate limiting (`express-rate-limit` on `/api`)
+- [x] Request body size limits (`1mb` JSON/URL-encoded)
+- [x] Upload MIME type & file size restrictions (JPEG, PNG, WebP, GIF up to 10 MB via Multer for gallery, team, and events)
+- [x] Uploaded gallery path traversal protection & file cleanup
 - [x] Team uploaded-file cleanup/path safety handling
+- [x] Event uploaded-file path traversal protection & old-image replacement cleanup
 - [ ] Verify all admin routes require authentication
 - [ ] Verify unauthorized requests are rejected consistently
-- [ ] Validate all uploaded file types
-- [ ] Validate upload size limits
-- [ ] Review CORS configuration
+- [ ] Review CORS configuration for production origin(s)
 - [ ] Review environment variables
 - [ ] Review database credentials
 - [ ] Review JWT configuration
@@ -216,18 +216,15 @@ Avoid unnecessary CMS complexity; implement only practical administrative functi
 
 # Phase 10 — Production Readiness
 
-**Status:** ⏳ Planned
+**Status:** 🟡 In Progress (Frontend Deployment Configured)
 
-- [ ] Production environment configuration
-- [ ] Production database configuration
-- [ ] Production API URL
-- [ ] Frontend production build
-- [ ] Backend production configuration
-- [ ] Static/upload file strategy
-- [ ] Database backup strategy
-- [ ] Logging
-- [ ] Error monitoring
-- [ ] Deployment verification
+- [x] Production API URL configured (`frontend/.env.production` → `https://om-ganesh-backend.onrender.com/api`)
+- [x] Frontend GitHub Pages base path (`/OmGaneshSM/` in `vite.config.ts` and `BrowserRouter`) & SPA `404.html` fallback
+- [x] Frontend GitHub Actions CI/CD deployment workflow (`.github/workflows/deploy.yml` → `github-pages`)
+- [ ] Production backend environment & deployment verification
+- [ ] Production database configuration & backup strategy
+- [ ] Persistent static/upload file storage strategy (e.g., for hosted backend `/uploads`)
+- [ ] Logging & error monitoring
 - [ ] HTTPS verification
 - [ ] Final production smoke testing
 
@@ -235,17 +232,16 @@ Avoid unnecessary CMS complexity; implement only practical administrative functi
 
 # Phase 11 — Documentation
 
-**Status:** 🟡 In Progress
+**Status:** 🟢 Up to Date (Pending Operational Guides if Needed)
 
-- [x] PRD created
-- [x] Development phases documented
-- [ ] API documentation finalisation
-- [ ] Admin usage documentation
-- [ ] Deployment documentation
-- [ ] Environment variable documentation
-- [ ] Database setup documentation
-- [ ] File upload/storage documentation
-- [ ] Final README update
+- [x] PRD created (`PRD.md`)
+- [x] Development phases documented (`Phases.md`)
+- [x] System architecture updated to match implementation (`Architecture.md`)
+- [x] Project README updated (`README.md`)
+- [x] Environment variable documentation (in `README.md` and `backend/.env.example`)
+- [x] File upload/storage documentation (in `Architecture.md` and `README.md`)
+- [ ] Detailed API reference & admin user guide (optional)
+- [ ] Database schema/setup SQL documentation (optional)
 
 ---
 
@@ -269,39 +265,21 @@ A dedicated volunteer-management system should not block completion of the core 
 
 ## Completed Core Areas
 
-- Public website
-- Backend/API
-- Database integration
-- Admin authentication
-- Admin profile/security
-- Membership
-- Contact
-- Events
-- News
-- Public gallery
-- Admin gallery
-- Gallery image management
-- Public team section
-- Admin team management
-- Admin news management
-- Frontend/backend integration
+- Public website (Home, About, Events, Gallery + Albums, News + Detail, Membership, Contact)
+- Backend REST API & MySQL database integration
+- Admin authentication & profile/password management
+- Gallery management (albums & images with upload/replace/delete cleanup)
+- Public team section & Admin team management
+- Admin news management (merged via PR #29)
+- Admin event management & direct event image upload (PR #30 & post-merge commits on `main`)
+- Frontend GitHub Pages CI/CD deployment (`.github/workflows/deploy.yml` with SPA routing fallback)
 
-## Current Phase
+## Current Focus
 
-**Phase 7 — Admin Content Management Completion**
-
-The immediate priority is to merge `feat/admin-news-management`, run a post-merge smoke test, and then complete the remaining testing/security/production-readiness work.
-
----
-
-# Recommended Remaining Priority
-
-1. **Merge and smoke-test Admin News Management**
-2. **Review remaining admin content requirements**
-3. **Complete regression testing**
-4. **Complete security review**
-5. **Production configuration and deployment**
-6. **Final documentation**
+1. **Decide whether Admin Membership / Contact Enquiry views are required** (Phase 7 remaining optional items)
+2. **Complete end-to-end & regression testing** (including Admin Events & image uploads)
+3. **Complete security audit** (CORS origin verification, JWT/env review, auth edge cases)
+4. **Verify production backend deployment, persistent upload storage, and DB backups**
 
 Event registration and volunteer management remain optional and should not delay core project completion.
 
@@ -311,19 +289,19 @@ Event registration and volunteer management remain optional and should not delay
 
 The project can be considered feature-complete when:
 
-- [ ] Required public functionality works
-- [ ] Required admin functionality works
+- [x] Required public functionality works
+- [x] Core admin content management works (Gallery, Team, News, Events)
 - [x] Team management is complete
 - [x] News management is complete
 - [x] Gallery management is complete
+- [x] Event management & image upload are complete
+- [x] Frontend CI/CD deployment pipeline is active (GitHub Pages)
 - [ ] Frontend/backend integration is stable after final regression testing
-- [ ] Database persistence is fully verified
+- [ ] Database persistence & backups are verified in production
 - [ ] Authentication/authorization is fully verified
-- [ ] File uploads are secure and cleaned up correctly
-- [x] Production build succeeds
+- [ ] File uploads & hosted storage strategy are verified in production
 - [ ] Security review is completed
-- [ ] Deployment is verified
-- [ ] Documentation is updated
+- [x] Documentation is updated (`README.md`, `Architecture.md`, `Phases.md`)
 
 ---
 
@@ -331,6 +309,6 @@ The project can be considered feature-complete when:
 
 The remaining development should prioritize:
 
-**Functionality → Reliability → Security → Testing → Production readiness**
+**Reliability → Security → Testing → Production verification**
 
 Major UI/UX redesigns are not part of the remaining scope unless a specific usability problem is discovered.
